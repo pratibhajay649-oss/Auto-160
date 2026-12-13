@@ -1,0 +1,38 @@
+name: Daily 4AM Run
+
+on:
+  schedule:
+    # 4 AM IST = 10:30 PM UTC (pichle din)
+    - cron: '30 22 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code download karo
+        uses: actions/checkout@v4
+
+      - name: Python setup karo
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Packages install karo
+        run: |
+          pip install -r requirements.txt
+
+      - name: 160.py chalao
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+        run: |
+          python3 160.py
+
+      - name: History save karo
+        run: |
+          git config --global user.name "auto-bot"
+          git config --global user.email "bot@auto.com"
+          git add audiobook_history.json || true
+          git commit -m "auto update $(date)" || true
+          git push || true
